@@ -1,4 +1,3 @@
-
 """
 Reusable SQLAlchemy model mixins.
 
@@ -7,6 +6,7 @@ their definitions across individual model classes.
 """
 
 import uuid
+from datetime import datetime
 
 from sqlalchemy import DateTime, Uuid, func
 from sqlalchemy.orm import Mapped, mapped_column
@@ -32,16 +32,16 @@ class TimestampMixin:
     Provides creation and modification timestamps.
 
     Database-side defaults ensure timestamps are generated
-    consistently even when records are created outside the API.
+    consistently when records are created.
     """
 
-    created_at: Mapped[DateTime] = mapped_column(
+    created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
         server_default=func.now(),
     )
 
-    updated_at: Mapped[DateTime] = mapped_column(
+    updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
         server_default=func.now(),

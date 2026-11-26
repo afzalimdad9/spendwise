@@ -1,39 +1,33 @@
-
 """
 Alembic migration environment.
 
-Connects Alembic to SpendWise SQLAlchemy metadata
-and application database configuration.
+Connects Alembic to SpendWise SQLAlchemy metadata and
+application database configuration.
 """
 
 from logging.config import fileConfig
 
 from alembic import context
-
-from sqlalchemy import engine_from_config
-from sqlalchemy import pool
+from sqlalchemy import engine_from_config, pool
 
 from app.core.config import get_settings
 from app.db.base import Base
+import app.models  # noqa: F401 - Registers all models with Base.metadata
 
-# Import models here as they are created.
-# This ensures their tables are registered in Base.metadata.
-# from app.models import user, transaction, category, budget
 
 config = context.config
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-# Alembic uses this metadata to detect schema changes.
 target_metadata = Base.metadata
 
-# Load the database URL from application settings.
 database_url = get_settings().database_url.render_as_string(
     hide_password=False
 )
 
-# Escape percent characters for ConfigParser interpolation.
+# Alembic ConfigParser treats percent signs as interpolation syntax.
+# Escape them so passwords containing '%' remain valid.
 config.set_main_option(
     "sqlalchemy.url",
     database_url.replace("%", "%%"),
@@ -50,6 +44,7 @@ def run_migrations_offline() -> None:
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
+        compare_type=True,
     )
 
     with context.begin_transaction():
@@ -65,16 +60,18 @@ def run_migrations_online() -> None:
         poolclass=pool.NullPool,
     )
 
-    with connectable.connect() as connection:
-        context.configure(
-            connection=connection,
-            target_metadata=target_metadata,
-        )
+    try:
+        with connectable.connect() as connection:
+            context.configure(
+                connection=connection,
+                target_metadata=target_metadata,
+                compare_type=True,
+            )
 
-        with context.begin_transaction():
-            context.run_migrations()
-
-    connectable.dispose()
+            with context.begin_transaction():
+                context.run_migrations()
+    finally:
+        connectable.dispose()
 
 
 if context.is_offline_mode():

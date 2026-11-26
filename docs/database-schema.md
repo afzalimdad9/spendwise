@@ -272,6 +272,103 @@ erDiagram
     }
 ```
 
+
+## 4. SQLAlchemy Model Implementation
+
+The initial database model layer contains four entities:
+
+- `User`
+- `Category`
+- `Transaction`
+- `Budget`
+
+### 4.1 Shared conventions
+
+All models use:
+
+- UUID primary keys.
+- Shared `created_at` and `updated_at` timestamps.
+- SQLAlchemy 2 typed mappings.
+- Explicit foreign keys and database constraints.
+- PostgreSQL-compatible types.
+
+### 4.2 Financial precision
+
+All monetary amounts use `NUMERIC(12, 2)`.
+
+Python application code must use `Decimal` for monetary calculations.
+Floating-point values must not be used for financial storage or calculations.
+
+### 4.3 Category ownership
+
+Categories belong to a single user.
+
+The database enforces uniqueness for:
+
+- Category ID and owner ID.
+- Owner ID, category name, and financial type.
+
+Categories are archived instead of being deleted when historical
+transactions or budgets reference them.
+
+### 4.4 Transaction ownership
+
+Each transaction references:
+
+- Its owning user.
+- A category owned by the same user.
+
+A composite foreign key on `(category_id, user_id)` enforces
+category ownership at the database level.
+
+The application service must also verify that the transaction
+financial type matches the selected category type.
+
+### 4.5 Budget ownership
+
+Each budget references a category owned by the same user.
+
+A unique constraint on `(user_id, category_id, month_start)`
+prevents duplicate monthly budgets.
+
+The database requires `month_start` to be the first day of a month.
+
+The application service must reject budgets assigned to income categories.
+
+### 4.6 Deletion behavior
+
+- Deleting a user cascades to their owned records.
+- Categories referenced by transactions or budgets cannot be deleted.
+- Historical categories should be archived.
+- Transaction and budget records retain their category references.
+
+### 4.7 Indexing
+
+Indexes support common access patterns:
+
+- Categories by user and financial type.
+- Transactions by user and date.
+- Transactions by user, type, and date.
+- Transactions by category and date.
+- Budgets by user and month.
+
+### 4.8 Migration management
+
+Alembic manages schema changes.
+
+Create a migration:
+
+`alembic revision --autogenerate -m "create initial finance models"`
+
+Review the generated migration before applying it.
+
+Apply migrations with:
+
+`alembic upgrade head`
+
+Never modify an already-applied migration to change an existing schema.
+Create a new migration instead.
+
 ---
 
 ## 5. Relationship Details
