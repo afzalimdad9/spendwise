@@ -37,3 +37,7 @@ htmlcov/
 
 # Logs
 *.log
+
+# SpendWise automation backups and local frontend environment
+.spendwise-backups/
+.env.local

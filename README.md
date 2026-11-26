@@ -421,20 +421,22 @@ for implementation and security details.
 
 ## Development Roadmap
 
-The project is developed incrementally.
-
 | Milestone | Scope | Status |
 |---|---|---|
-| 01 | Project foundation and initial setup | In progress |
-| 02 | PostgreSQL and SQLAlchemy integration | In progress |
-| 03 | Database models and migrations | Planned |
-| 04 | Authentication and authorization | Planned |
-| 05 | Transaction management | Planned |
-| 06 | Categories and budgets | Planned |
-| 07 | Financial analytics | Planned |
-| 08 | Frontend integration and user experience | Planned |
-| 09 | Testing, security, and production readiness | Planned |
+| 01 | Project foundation and initial setup | Complete |
+| 02 | PostgreSQL and SQLAlchemy integration | Complete |
+| 03 | Database models and initial migrations | Complete after baseline verification |
+| 04 | Authentication and authorization | Complete |
+| 05 | Categories, transactions, and budgets | Verified by the automation script |
+| 06 | Financial analytics and CSV reporting | Verified by the automation script |
+| 07 | Next.js workspace and server-side BFF | Verified by the automation script |
+| 08 | Automated tests and application security controls | Verified by the automation script |
+| 09 | Containers, CI workflow, and deployment documentation | Configured; GitHub CI and deployment pending |
 
+The build script validates the implementation locally and adds a GitHub Actions
+workflow for repeatable backend and frontend checks. Production hosting, DNS,
+TLS, secret management, backup retention, and alerting must be configured for
+the selected deployment environment.
 ## Engineering Standards
 
 - Keep business logic separate from API route handlers.
