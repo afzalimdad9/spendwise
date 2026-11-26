@@ -1,33 +1,27 @@
-
 """
 SpendWise API application entry point.
 
-Initializes the FastAPI application and registers
-application-level API routers.
+Initializes FastAPI and registers application-level
+routers for health monitoring and authentication.
 """
 
 from fastapi import FastAPI
 
+from app.api.auth import router as auth_router
 from app.api.health import router as health_router
+
 
 app = FastAPI(
     title="SpendWise API",
-    description=(
-        "Personal Finance and Expense "
-        "Intelligence Platform"
-    ),
-    version="0.2.0",
+    description="Personal Finance and Expense Intelligence Platform",
+    version="0.4.0",
 )
 
 
 @app.get("/", tags=["General"])
 async def root():
-    """
-    Return basic application information.
+    """Return basic application information."""
 
-    Returns:
-        Application welcome message and status.
-    """
     return {
         "message": "Welcome to SpendWise API",
         "status": "running",
@@ -36,5 +30,10 @@ async def root():
 
 app.include_router(
     health_router,
+    prefix="/api/v1",
+)
+
+app.include_router(
+    auth_router,
     prefix="/api/v1",
 )

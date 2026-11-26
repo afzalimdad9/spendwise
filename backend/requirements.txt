@@ -1,9 +1,12 @@
 fastapi
 uvicorn[standard]
 pydantic-settings
+python-dotenv
 sqlalchemy
 psycopg[binary]
 alembic
 pytest
 httpx
-python-dotenv
+pwdlib[argon2]
+PyJWT
+email-validator

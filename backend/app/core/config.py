@@ -1,4 +1,3 @@
-
 """
 Application configuration.
 
@@ -25,6 +24,10 @@ class Settings(BaseSettings):
     postgres_host: str = "localhost"
     postgres_port: int = 5432
 
+    jwt_secret_key: SecretStr
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 15
+
     model_config = SettingsConfigDict(
         env_file="../.env",
         env_file_encoding="utf-8",
@@ -36,9 +39,9 @@ class Settings(BaseSettings):
         """
         Construct a PostgreSQL connection URL.
 
-        SQLAlchemy URL.create safely handles special characters
-        in credentials without manual URL encoding.
+        URL.create safely handles special characters in credentials.
         """
+
         return URL.create(
             drivername="postgresql+psycopg",
             username=self.postgres_user,
@@ -51,10 +54,6 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    """
-    Return a cached application settings instance.
+    """Return a cached application settings instance."""
 
-    Caching avoids repeatedly loading configuration
-    throughout the application's lifecycle.
-    """
     return Settings()
