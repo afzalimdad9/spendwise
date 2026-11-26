@@ -401,6 +401,24 @@ Planned security controls include:
 
 The Next.js server-side request layer keeps internal backend connectivity and server credentials out of browser code. It does not replace backend authentication or authorization.
 
+## Authentication
+
+SpendWise provides JWT-based authentication with Argon2id
+password hashing.
+
+Available endpoints:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/v1/auth/register` | Create an account |
+| POST | `/api/v1/auth/login` | Authenticate and obtain an access token |
+| GET | `/api/v1/auth/me` | Retrieve the authenticated user |
+
+Access tokens expire after 15 minutes by default.
+
+See [Authentication Documentation](docs/authentication.md)
+for implementation and security details.
+
 ## Development Roadmap
 
 The project is developed incrementally.
