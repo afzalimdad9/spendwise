@@ -242,20 +242,19 @@ def test_me_rejects_nonexistent_user_token(monkeypatch):
     assert response.status_code == 401
 
 
+
+
 def test_deactivated_user_cannot_authenticate(registered_user):
     """Prevent disabled accounts from obtaining access tokens."""
 
+    from sqlalchemy import select
+
     with SessionLocal() as db:
         user = db.scalar(
-            delete(User)
-            .where(User.email == registered_user["email"])
-            .returning(User)
+            select(User).where(User.email == registered_user["email"])
         )
-
         assert user is not None
-
         user.is_active = False
-        db.add(user)
         db.commit()
 
     response = client.post(
