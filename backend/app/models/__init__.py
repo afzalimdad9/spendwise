@@ -1,10 +1,14 @@
 """
 SpendWise database model package.
 
-Model classes and shared model types are exposed here
-as the database model layer grows.
+Exports registered database models and shared model types
+for application modules and migration discovery.
 """
 
 from app.models.enums import FinancialType
+from app.models.user import User
 
-__all__ = ["FinancialType"]
+__all__ = [
+    "FinancialType",
+    "User",
+]

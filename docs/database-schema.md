@@ -99,6 +99,26 @@ Business Rules:
 - Account currency changes are restricted after financial records exist.
 - Deleting a user removes their owned financial records.
 
+### SQLAlchemy Implementation
+
+The User entity is implemented in `app/models/user.py`.
+
+It inherits:
+
+- `UUIDPrimaryKeyMixin` for UUID identifiers.
+- `TimestampMixin` for creation and update timestamps.
+- The shared SQLAlchemy `Base` declarative class.
+
+Additional database constraints:
+
+- Unique email address.
+- Lowercase email storage enforced through a CHECK constraint.
+- Required password hash.
+- Default currency code of PKR.
+- Default active account status.
+
+The model intentionally excludes authentication logic. Password hashing, registration, and login workflows belong to the authentication milestone.
+
 ### 3.2 Categories
 
 Stores income and expense classifications.
