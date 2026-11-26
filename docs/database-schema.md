@@ -34,6 +34,45 @@ The database uses PostgreSQL as its primary relational database.
 - Financial records must not be accessible across user accounts.
 - Database constraints must complement application validation.
 
+## 2.1 SQLAlchemy Model Conventions
+
+All database models inherit from a shared SQLAlchemy declarative base.
+
+### Primary Keys
+
+- UUID primary keys are used across database entities.
+- UUID generation uses Python's `uuid.uuid4`.
+- PostgreSQL stores identifiers using its native UUID type.
+
+### Timestamps
+
+Models use a shared timestamp mixin.
+
+- `created_at` records the initial creation timestamp.
+- `updated_at` records the latest ORM-managed update timestamp.
+- Both columns use timezone-aware timestamps.
+- PostgreSQL generates initial timestamps using `NOW()`.
+
+### Constraint Naming
+
+All database constraints follow a centralized naming convention.
+
+Examples:
+
+- `pk_users`
+- `uq_users_email`
+- `fk_transactions_user_id_users`
+- `ix_transactions_transaction_date`
+
+### Shared Financial Types
+
+The application uses one shared `FinancialType` enum:
+
+- `income`
+- `expense`
+
+Categories and transactions use this common classification to maintain consistent financial semantics.
+
 ---
 
 ## 3. Entity Definitions
@@ -409,14 +448,16 @@ They will be introduced only when product requirements justify them.
 The schema will be implemented in the following order:
 
 1. Define shared SQLAlchemy conventions.
-2. Implement the User model.
-3. Implement the Category model.
-4. Implement the Transaction model.
-5. Implement the Budget model.
-6. Register models with SQLAlchemy metadata.
-7. Generate the initial Alembic migration.
-8. Review constraints and indexes.
-9. Apply migration to PostgreSQL.
-10. Verify the resulting database schema.
+2. Implement shared UUID and timestamp mixins.
+3. Define shared financial enums.
+4. Implement the User model.
+5. Implement the Category model.
+6. Implement the Transaction model.
+7. Implement the Budget model.
+8. Register models with SQLAlchemy metadata.
+9. Generate the initial Alembic migration.
+10. Review constraints and indexes.
+11. Apply migration to PostgreSQL.
+12. Verify the resulting database schema.
 
 This document is the source of truth for the initial SpendWise database implementation.
